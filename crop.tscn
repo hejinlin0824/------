@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://byg30arlb4sb4"]
+
+[ext_resource type="Script" uid="uid://q5ku7h2ubf78" path="res://crop.gd" id="1_doysg"]
+
+[node name="Crop" type="Node2D" unique_id=692277774]
+script = ExtResource("1_doysg")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1060620345]
+texture_filter = 3
+
+[node name="GrowthTimer" type="Timer" parent="." unique_id=1990657578]
+one_shot = true

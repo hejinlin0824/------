@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CropData" format=3 uid="uid://dkwq2yueaavai"]
+
+[ext_resource type="Texture2D" uid="uid://j3qxgg8katc4" path="res://tile/crops.png" id="1_3m65s"]
+[ext_resource type="Script" uid="uid://f75rtlmlxs0p" path="res://crop_data.gd" id="1_mlwon"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hteyx"]
+atlas = ExtResource("1_3m65s")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b6gke"]
+atlas = ExtResource("1_3m65s")
+region = Rect2(11, 52, 11, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3jnn4"]
+atlas = ExtResource("1_3m65s")
+region = Rect2(7, 110, 18, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_efp1v"]
+atlas = ExtResource("1_3m65s")
+region = Rect2(7, 167, 19, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5bi5e"]
+atlas = ExtResource("1_3m65s")
+region = Rect2(0, 224, 32, 32)
+
+[resource]
+script = ExtResource("1_mlwon")
+crop_name = "土豆"
+texture_stages = Array[Texture2D]([SubResource("AtlasTexture_b6gke"), SubResource("AtlasTexture_3jnn4"), SubResource("AtlasTexture_efp1v"), SubResource("AtlasTexture_5bi5e")])
+harvest_icon = SubResource("AtlasTexture_hteyx")
+metadata/_custom_type_script = "uid://f75rtlmlxs0p"
