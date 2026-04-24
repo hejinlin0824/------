@@ -41,22 +41,21 @@ func _physics_process(_delta: float) -> void:
 
 	move_and_slide()
 	
-func _unhandled_input(event):
-	if dialogue_active: return # NPC 对话时禁止干农活
-	
-	# 简单的工具切换（测试用）
-	if Input.is_key_pressed(KEY_1): current_tool = "hoe"
-	if Input.is_key_pressed(KEY_2): current_tool = "seed"
-	if Input.is_key_pressed(KEY_3): current_tool = "water"
-	if Input.is_key_pressed(KEY_4): current_tool = "hand"
-	
-	# 鼠标左键点击
+func _input(event):
+	if dialogue_active: return
+	if event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_1:
+				current_tool = "hoe"
+			KEY_2:
+				current_tool = "seed"
+			KEY_3:
+				current_tool = "water"
+			KEY_4:
+				current_tool = "hand"
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		print("=== 鼠标点击 ===")
-		print("current_tool = ", current_tool)
 		var mouse_pos = get_global_mouse_position()
 		var grid_pos = ground_layer.local_to_map(mouse_pos)
-		print("mouse_pos = ", mouse_pos, "  grid_pos = ", grid_pos)
 		
 		match current_tool:
 			"hoe":
@@ -69,26 +68,16 @@ func _unhandled_input(event):
 				interact_with_crop(grid_pos, "harvest")
 
 func till_ground(grid_pos: Vector2i):
-	print("--- till_ground 被调用 ---")
 	var tile_data = ground_layer.get_cell_tile_data(grid_pos)
-	if tile_data:
-		var source_id = ground_layer.get_cell_source_id(grid_pos)
-		var atlas_coords = ground_layer.get_cell_atlas_coords(grid_pos)
-		print("source_id = ", source_id, "  atlas_coords = ", atlas_coords)
-		print("is_tillable = ", tile_data.get_custom_data("is_tillable"))
-	else:
-		print("tile_data 为 null，该格子没有瓦片")
 	if tile_data and tile_data.get_custom_data("is_tillable"):
-		farm_layer.set_cell(grid_pos, 0, Vector2i(4, 13))
-		print("锄地成功！")
-	else:
-		print("锄地失败：该瓦片不可耕种")
+		var player_grid = ground_layer.local_to_map(global_position)
+		if abs(grid_pos.x - player_grid.x) <= 3 and abs(grid_pos.y - player_grid.y) <= 3:
+			farm_layer.set_cell(grid_pos, 0, Vector2i(4, 13))
 
 func plant_seed(grid_pos: Vector2i):
-	# 必须在锄过的地上（FarmLayer 有瓦片），且坑里没东西
 	if farm_layer.get_cell_source_id(grid_pos) != -1 and not active_crops.has(grid_pos):
 		var new_crop = crop_scene.instantiate()
-		new_crop.position = farm_layer.map_to_local(grid_pos) # 自动对齐到网格中心
+		new_crop.position = farm_layer.map_to_local(grid_pos)
 		$"../".add_child(new_crop)
 		new_crop.initialize(test_seed)
 		active_crops[grid_pos] = new_crop
@@ -101,5 +90,4 @@ func interact_with_crop(grid_pos: Vector2i, action: String):
 		elif action == "harvest":
 			if crop.is_mature:
 				crop.harvest()
-				active_crops.erase(grid_pos) 
-				# 收获后土地可以恢复原状：farm_layer.set_cell(grid_pos, -1)
+				active_crops.erase(grid_pos)

@@ -237,18 +237,20 @@ DialogueBox (CanvasLayer, layer=10)
   - `@onready var farm_layer = $"../FarmLayer"` — 耕地层
   - `@onready var ground_layer = $"../Grass"` — 草地层（耕种检测目标）
 - **预加载资源**：`crop_scene = preload("res://crop.tscn")`、`test_seed = preload("res://turnip_data.tres")`
-- **工具系统**：`current_tool` 变量，按 1-4 键切换 `"hoe"`/`"seed"`/`"water"`/`"hand"`
+- **工具系统**：`current_tool` 变量（默认 `"hoe"`），按 1-4 键通过 `_input` 事件切换 `"hoe"`/`"seed"`/`"water"`/`"hand"`
 - **内部数据**：`active_crops: Dictionary` — 记录网格坐标到作物实例的映射，防止重复种植
 - **移动逻辑**：
   1. `dialogue_active` 为 true 时禁止移动
   2. `Input.get_vector()` 获取方向输入，按主轴方向播放动画
   3. 无输入时播放 `idle` 动画，调用 `move_and_slide()`
-- **农耕逻辑**（`_unhandled_input`，对话时禁止）：
+- **工具切换**（`_input`，`InputEventKey`）：按 1/2/3/4 切换锄头/播种/浇水/收获
+- **农耕逻辑**（`_input`，对话时禁止）：
   1. 鼠标左键点击 → 获取鼠标全局坐标 → 转为 **Grass 层**网格坐标
-  2. `hoe` 模式：检查 **Grass 层**瓦片 `is_tillable` 自定义数据（水面瓦片不勾选则不可耕种），满足则在 FarmLayer 放置耕地瓦片
+  2. `hoe` 模式：检查 **Grass 层**瓦片 `is_tillable` 自定义数据 + 距离限制（玩家周围 3 格内），满足则在 FarmLayer 放置耕地瓦片 `Vector2i(4, 13)`
   3. `seed` 模式：检查 FarmLayer 有瓦片且未种植，实例化作物并初始化
   4. `water` 模式：对目标格子的作物浇水（触发生长计时器）
   5. `hand` 模式：收获成熟作物，收获后从 `active_crops` 移除
+- **注意**：工具切换和鼠标操作均在 `_input` 中处理（非 `_unhandled_input`），因为鼠标事件会被其他节点消费
 
 ### npc_1.gd
 
@@ -428,3 +430,5 @@ DialogueBox (CanvasLayer, layer=10)
 | 2026-04-24 | 新增种植系统：crop_data.gd（作物数据类）、crop.tscn+crop.gd（作物场景/逻辑）、turnip_data.tres（土豆数据）、inventory_manager.gd（背包管理自动加载单例）；player.gd 大幅改动（工具系统 + 锄地/播种/浇水/收获）；main_world.tscn 新增 FarmLayer |
 | 2026-04-24 | 配置：player.tscn 碰撞体改小（胶囊半径2/高度9）、速度改为100、Player 初始位置改为(1070,874)；新增自动加载 InventoryManager |
 | 2026-04-24 | 修复：锄地检测目标从 Ground 层改为 Grass 层；配置 Grass 层 TileSet_7ktct 的 `is_tillable` 自定义数据（草地可耕种、水面不可）；FarmLayer 绑定 TileSet（含耕地瓦片，坐标 Vector2i(4,13)） |
+| 2026-04-24 | 修复：工具切换从 `_unhandled_input` 的轮询方式改为 `_input` 事件驱动（`InputEventKey`），解决按键和鼠标点击在同一帧冲突的问题；新增耕种距离限制（玩家周围 3 格内） |
+| 2026-04-24 | 修复：清除 main_world.tscn 中 FarmLayer TileSet 残留的 terrain 配置数据（`terrain=0` 行），解决 `set_terrain` 断言报错 |
